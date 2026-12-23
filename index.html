@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Meridian</title>
+<meta name="claude:search" content="Meridian is an agent desk where you brief one of five specialists and get a finished piece with next steps. A challenger can then attack the answer so you can strengthen it. Also a decision helper, planner, editor and red team.">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;--bg:#eef1f5;--card:#fff;--ink:#14202e;--mute:#526174;--line:#cfd7e1;--accent:#1f4e79;--on:#fff;--counter:#a8431f;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e141c;--card:#16202b;--ink:#eef2f7;--mute:#9aa9bb;--line:#2a3848;--accent:#a9c8e8;--on:#0e141c;--counter:#f09a72;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e141c;--card:#16202b;--ink:#eef2f7;--mute:#9aa9bb;--line:#2a3848;--accent:#a9c8e8;--on:#0e141c;--counter:#f09a72;color-scheme:dark}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif}
+main{max-width:44rem;margin:auto;padding:1.25rem 1rem 3rem}
+h1,h2{font-family:Newsreader,Georgia,serif;font-weight:500;line-height:1.15;margin:0}
+h1{font-size:3rem;border-bottom:2px solid var(--accent);padding-bottom:.4rem}
+h2{font-size:1.7rem;margin:1.5rem 0 .5rem}h3{font-size:1rem;margin:1.2rem 0 .3rem}
+p{margin:.4rem 0;white-space:pre-wrap}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;margin:.75rem 0}
+button{font:600 .9rem Figtree,system-ui,sans-serif;min-height:44px;padding:0 .9rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed="true"],button.go{background:var(--accent);border-color:var(--accent);color:var(--on)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+textarea{width:100%;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:.75rem}
+.mute{color:var(--mute);font-size:.9rem}
+.challenge{border-left:3px solid var(--counter);padding-left:1rem;margin:1.5rem 0}.challenge h2{color:var(--counter);margin-top:0}
+label.step{display:flex;gap:.6rem;padding:.6rem 0;border-bottom:1px solid var(--line)}
+label.step input{width:1.2rem;height:1.2rem;flex:none}
+input:checked+span{text-decoration:line-through;color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<h1>Meridian</h1>
+<p class="mute">Brief a specialist. Challenge the answer. Then act on it.</p>
+<details><summary><b>How it works and your privacy</b></summary>
+<p>1. Pick a specialist and describe your situation. 2. Run the agent. 3. Tap “Challenge this”. 4. Strengthen the answer and tick off the next steps.</p>
+<p>Your brief goes through our server to Claude when you run, challenge or revise. History is saved only in this browser, so save a backup to keep it. Don’t enter passwords or other people’s private details. Answers can be wrong: check important facts, and get professional advice for legal, medical or money decisions.</p></details>
+<div class="row">
+<form method="post" action="/subscribe"><button class="go">Subscribe</button></form>
+<form method="post" action="/manage"><button>Manage or cancel subscription</button></form>
+<a href="/legal">Imprint, privacy and terms</a></div>
+<div class="row"><button type="button" id="example">Try an example</button></div>
+<div class="row" id="who" role="group" aria-label="Specialist"></div>
+<p class="mute" id="line"></p>
+<textarea id="brief" rows="6" maxlength="4000" aria-label="Your brief" placeholder="Describe the situation, your options and what matters."></textarea>
+<div class="row" id="controls"></div>
+<p id="status" role="status" class="mute"></p>
+<article id="piece"></article>
+<section id="history"></section>
+<input id="search" type="search" placeholder="Search history" aria-label="Search history" hidden>
+<div class="row" id="found"></div>
+<div class="row"><button type="button" id="backup" hidden>Save backup</button><label class="mute">Restore a backup <input type="file" id="restore" accept=".json"></label></div>
+</main>
+<script>
+const S={strategist:["Strategist","One recommendation and the tradeoff it accepts."],planner:["Planner","A sequence of work, and what to leave out."],editor:["Editor","A rewrite that sounds like a person."],analyst:["Analyst","A verdict, then what is missing."],scout:["Scout","A briefing before the meeting."]};
+const KEY="meridian.v2",$=id=>document.getElementById(id);
+let downloads=null,draft="",st={who:"strategist",depth:"brief",brief:"",list:[],id:null},sample=null,busy=null;
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.list)&&S[d.who])st=d}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){say("This browser could not save your history.")}};
+const el=(tag,text,props)=>{const n=Object.assign(document.createElement(tag),props);if(text!=null)n.textContent=text;return n};
+const btn=(text,fn,props)=>el("button",text,Object.assign({type:"button",onclick:fn},props));
+const active=()=>st.list.find(m=>m.id===st.id);
+const say=t=>$("status").textContent=t;
+const str=v=>typeof v==="string"?v:"";
+const arr=v=>Array.isArray(v)?v:[];
+
+async function ask(body){
+  busy=new AbortController();render();say("Working. This can take a minute.");
+  try{
+    const r=await fetch("/api/ask",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body),signal:busy.signal});
+    if(!r.ok){say({402:"Subscribe to run the agent.",429:"You reached today’s limit. Try again tomorrow."}[r.status]||"The agent could not finish. Try again.");return null}
+    say("");return await r.json();
+  }catch(e){say("Stopped or offline. Try again.");return null}
+  finally{busy=null;render()}
+}
+async function run(note){
+  const old=note?active():null;
+  const who=old?old.who:st.who,depth=old?old.depth:st.depth,brief=old?old.brief:st.brief.trim();
+  if(brief.length<12)return say("Add at least a sentence about what you need.");
+  const r=await ask({kind:"run",who,depth,brief,note:note||undefined,previous:old&&old.r,objections:note&&old.c});
+  if(!r)return;
+  if(str(r.question))return say(r.question);
+  if(!str(r.title))return say("The answer came back incomplete. Run it again.");
+  const m={id:old?old.id:String(Date.now()),who,depth,brief,r,c:null,done:[],v:old?old.v+1:1};
+  st.list=[m,...st.list.filter(x=>x.id!==m.id)].slice(0,12);st.id=m.id;draft="";save();render();
+}
+async function challenge(){
+  const m=active();
+  const c=await ask({kind:"challenge",brief:m.brief,previous:m.r});
+  if(c&&str(c.verdict)){m.c=c;save();render()}
+}
+function plain(m){
+  const r=m.r,c=m.c;
+  return [r.title,r.summary,...arr(r.sections).map(s=>s.heading+"\n"+s.body),"Next steps\n"+arr(r.actions).map(a=>"- "+a).join("\n"),c?"Challenge: "+c.verdict+"\n"+arr(c.objections).map(a=>"- "+a).join("\n"):""].filter(Boolean).join("\n\n");
+}
+function pick(m){draft="";st.id=m.id;st.who=m.who;st.depth=m.depth;st.brief=m.brief;$("brief").value=m.brief;say("");save();render()}
+
+function render(){
+  $("who").replaceChildren(...Object.keys(S).map(k=>btn(S[k][0],()=>{st.who=k;save();render()},{ariaPressed:String(st.who===k),disabled:!!busy})));
+  $("line").textContent=S[st.who][1];
+  $("controls").replaceChildren(
+    ...[["brief","Short"],["thorough","Thorough"]].map(([k,t])=>btn(t,()=>{st.depth=k;save();render()},{ariaPressed:String(st.depth===k)})),
+    busy?btn("Stop",()=>busy.abort()):btn("Run agent",()=>run(),{className:"go",disabled:!sample}),
+    btn("New brief",()=>{st.id=null;st.brief="";$("brief").value="";say("");save();render()},{disabled:!!busy}));
+  const m=active(),p=$("piece");p.replaceChildren();
+  if(m){
+    const r=m.r;
+    p.append(el("h2",str(r.title)),el("p",S[m.who][0]+", version "+m.v,{className:"mute"}),el("p",str(r.summary)));
+    arr(r.sections).forEach(s=>p.append(el("h3",str(s.heading)),el("p",str(s.body))));
+    if(arr(r.actions).length){
+      p.append(el("h3","Next steps"));
+      r.actions.forEach((a,i)=>{
+        const box=el("input",null,{type:"checkbox",checked:!!m.done[i],onchange:()=>{m.done[i]=box.checked;save()}});
+        const l=el("label",null,{className:"step"});l.append(box,el("span",str(a)));p.append(l);
+      });
+    }
+    if(m.c){
+      const d=el("div",null,{className:"challenge"});
+      d.append(el("h2","The other side"),el("p",str(m.c.verdict)),el("h3","Weakest assumption"),el("p",str(m.c.assumption)),el("h3","Objections"),...arr(m.c.objections).map(o=>el("p",str(o))),el("h3","Test it this week"),el("p",str(m.c.test)),
+        btn("Strengthen the answer",()=>run("Answer the objections. Change the recommendation if they are right."),{disabled:!!busy||!sample}));
+      p.append(d);
+    }
+    const note=el("textarea",null,{rows:2,maxLength:800,placeholder:"What should change?",ariaLabel:"Revision note",value:draft,oninput:e=>{draft=e.target.value}});
+    const bar=el("div",null,{className:"row"});
+    bar.append(btn("Challenge this",challenge,{className:"go",disabled:!!busy||!sample}),
+      btn("Revise",()=>note.value.trim().length<4?say("Say what should change."):run(note.value.trim()),{disabled:!!busy||!sample}),
+      btn("Copy",()=>navigator.clipboard.writeText(plain(m)).then(()=>say("Copied."),()=>say("Copying is blocked here. Select the text instead."))),
+      btn("Delete",e=>{if(e.target.textContent!=="Tap again to delete")return e.target.textContent="Tap again to delete";st.list=st.list.filter(x=>x.id!==m.id);st.id=null;save();render()},{disabled:!!busy}));
+    if(downloads)bar.append(btn("Download",()=>file("meridian-answer.txt",plain(m))));
+    p.append(note,bar);
+  }
+  const h=$("history");h.replaceChildren();
+  if(st.list.length){
+    h.append(el("h2","Earlier"),btn("Clear history",e=>{if(e.target.textContent!=="Tap again to clear")return e.target.textContent="Tap again to clear";st.list=[];st.id=null;save();render()},{disabled:!!busy}));
+  }
+  $("search").hidden=!st.list.length;$("backup").hidden=!downloads||!st.list.length;list();
+}
+function list(){
+  const q=$("search").value.toLowerCase();
+  $("found").replaceChildren(...st.list.filter(x=>(x.r.title+" "+x.brief).toLowerCase().includes(q)).map(x=>btn(str(x.r.title),()=>pick(x),{ariaPressed:String(x.id===st.id),disabled:!!busy})));
+}
+const file=(filename,data)=>downloads.save({filename,data}).then(()=>say("Saved."),()=>say("The file was not saved."));
+$("search").oninput=list;
+$("backup").onclick=()=>file("meridian-backup.json",JSON.stringify(st.list));
+$("restore").onchange=async e=>{
+  try{
+    const d=JSON.parse(await e.target.files[0].text());
+    const good=arr(d).filter(m=>m&&m.id&&S[m.who]&&str(m.brief)&&m.r&&str(m.r.title)).map(m=>({...m,done:arr(m.done)}));
+    if(!good.length)throw 0;
+    st.list=[...good,...st.list.filter(x=>!good.some(g=>g.id===x.id))].slice(0,12);save();render();say("Backup restored. The 12 newest entries are kept.");
+  }catch(err){say("That file is not a Meridian backup.")}
+  e.target.value="";
+};
+$("example").onclick=()=>{st.id=null;st.brief=$("brief").value="We are a 12-person studio. We can build a mobile app this quarter or spend the same time improving our website. Most customers find us on their phones, and we have one developer free.";say("Example added. Tap Run agent.");save();render()};
+$("brief").value=st.brief;
+$("brief").oninput=e=>{st.brief=e.target.value;save()};
+render();
+sample=true;
+downloads={save:async({filename,data})=>{const a=el("a",null,{href:URL.createObjectURL(new Blob([data])),download:filename});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}};
+render();
+</script>
+</body>
+</html>
