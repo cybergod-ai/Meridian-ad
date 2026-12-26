@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Meridian</title>
-<meta name="claude:search" content="Meridian is an agent desk where you brief one of five specialists and get a finished piece with next steps. A challenger can then attack the answer so you can strengthen it. Also a decision helper, planner, editor and red team.">
+<title>Meridian.ad — Your AI decision desk</title>
+<meta name="claude:search" content="Meridian.ad is your AI decision desk. Brief one of five specialists, get a practical answer with next steps, then challenge the thinking and strengthen the result.">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{box-sizing:border-box;--bg:#eef1f5;--card:#fff;--ink:#14202e;--mute:#526174;--line:#cfd7e1;--accent:#1f4e79;--on:#fff;--counter:#a8431f;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -12,34 +12,37 @@
 :root[data-theme="dark"]{--bg:#0e141c;--card:#16202b;--ink:#eef2f7;--mute:#9aa9bb;--line:#2a3848;--accent:#a9c8e8;--on:#0e141c;--counter:#f09a72;color-scheme:dark}
 *{box-sizing:inherit}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif}
-main{max-width:44rem;margin:auto;padding:1.25rem 1rem 3rem}
+main{max-width:48rem;margin:auto;padding:clamp(1.5rem,5vw,3rem) 1.15rem 4rem}
 h1,h2{font-family:Newsreader,Georgia,serif;font-weight:500;line-height:1.15;margin:0}
-h1{font-size:3rem;border-bottom:2px solid var(--accent);padding-bottom:.4rem}
-h2{font-size:1.7rem;margin:1.5rem 0 .5rem}h3{font-size:1rem;margin:1.2rem 0 .3rem}
-p{margin:.4rem 0;white-space:pre-wrap}
+h1{font-size:3.25rem;letter-spacing:-.035em;border-bottom:2px solid var(--accent);padding-bottom:.55rem}.brand-dot{color:var(--accent)}
+h2{font-size:1.85rem;margin:1.75rem 0 .6rem}h3{font-size:1rem;margin:1.2rem 0 .3rem}
+p{margin:.45rem 0;white-space:pre-wrap}
 .row{display:flex;flex-wrap:wrap;gap:.5rem;margin:.75rem 0}
-button{font:600 .9rem Figtree,system-ui,sans-serif;min-height:44px;padding:0 .9rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer}
+button{font:600 .9rem Figtree,system-ui,sans-serif;min-height:46px;padding:0 1rem;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);cursor:pointer}
 button[aria-pressed="true"],button.go{background:var(--accent);border-color:var(--accent);color:var(--on)}
 button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-textarea{width:100%;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:.75rem}
+textarea{width:100%;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.85rem}
 .mute{color:var(--mute);font-size:.9rem}
 .challenge{border-left:3px solid var(--counter);padding-left:1rem;margin:1.5rem 0}.challenge h2{color:var(--counter);margin-top:0}
 label.step{display:flex;gap:.6rem;padding:.6rem 0;border-bottom:1px solid var(--line)}
 label.step input{width:1.2rem;height:1.2rem;flex:none}
 input:checked+span{text-decoration:line-through;color:var(--mute)}
+details{margin:1.15rem 0;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:10px;background:var(--card)}details summary{cursor:pointer}a{color:var(--accent)}textarea{min-height:9rem;resize:vertical}#piece{margin-top:1.5rem}#history{border-top:1px solid var(--line);margin-top:2rem;padding-top:.5rem}.row{align-items:center}@media(min-width:700px){body{font-size:16.5px}}
 </style>
 </head>
 <body>
 <main>
-<h1>Meridian</h1>
-<p class="mute">Brief a specialist. Challenge the answer. Then act on it.</p>
+<h1>Meridian<span class="brand-dot">.ad</span></h1>
+<p class="mute">A clearer way to think, decide and move forward.</p>
 <details><summary><b>How it works and your privacy</b></summary>
 <p>1. Pick a specialist and describe your situation. 2. Run the agent. 3. Tap “Challenge this”. 4. Strengthen the answer and tick off the next steps.</p>
 <p>Your brief goes through our server to Claude when you run, challenge or revise. History is saved only in this browser, so save a backup to keep it. Don’t enter passwords or other people’s private details. Answers can be wrong: check important facts, and get professional advice for legal, medical or money decisions.</p></details>
 <div class="row">
-<form method="post" action="/subscribe"><button class="go">Subscribe</button></form>
+<form method="post" action="/subscribe"><button class="go">Subscribe – €16/month</button></form>
 <form method="post" action="/manage"><button>Manage or cancel subscription</button></form>
+<form method="post" action="/login" style="margin-top:.8rem"><label for="login-email">Already subscribed? Email me a secure sign-in link</label><div class="row"><input id="login-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com"><button type="submit">Send sign-in link</button></div><p class="mute" id="login-note">The link expires after 15 minutes. Check your spam folder if needed.</p></form>
+<script>if(new URLSearchParams(location.search).has("login")){document.getElementById("login-note").textContent="If that email belongs to an active subscriber, a sign-in link has been sent."}</script>
 <a href="/legal">Imprint, privacy and terms</a></div>
 <div class="row"><button type="button" id="example">Try an example</button></div>
 <div class="row" id="who" role="group" aria-label="Specialist"></div>
@@ -55,10 +58,11 @@ input:checked+span{text-decoration:line-through;color:var(--mute)}
 </main>
 <script>
 const S={strategist:["Strategist","One recommendation and the tradeoff it accepts."],planner:["Planner","A sequence of work, and what to leave out."],editor:["Editor","A rewrite that sounds like a person."],analyst:["Analyst","A verdict, then what is missing."],scout:["Scout","A briefing before the meeting."]};
-const KEY="meridian.v2",$=id=>document.getElementById(id);
-let downloads=null,draft="",st={who:"strategist",depth:"brief",brief:"",list:[],id:null},sample=null,busy=null;
+const KEY="meridian.ad.v2",$=id=>document.getElementById(id);
+let downloads=null,draft="",syncTimer=null,st={who:"strategist",depth:"brief",brief:"",list:[],id:null},sample=null,busy=null;
 try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.list)&&S[d.who])st=d}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){say("This browser could not save your history.")}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){say("This browser could not save your history.")}clearTimeout(syncTimer);syncTimer=setTimeout(()=>{fetch("/api/history",{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify({list:st.list})}).catch(()=>{})},900)};
+async function restoreCloud(){try{const r=await fetch("/api/history");if(!r.ok)return;const d=await r.json();if(!Array.isArray(d.list))return;const merged=[...d.list,...st.list.filter(x=>!d.list.some(y=>y.id===x.id))].slice(0,12);if(merged.length){st.list=merged;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}render();save()}}catch(e){}}
 const el=(tag,text,props)=>{const n=Object.assign(document.createElement(tag),props);if(text!=null)n.textContent=text;return n};
 const btn=(text,fn,props)=>el("button",text,Object.assign({type:"button",onclick:fn},props));
 const active=()=>st.list.find(m=>m.id===st.id);
@@ -128,7 +132,7 @@ function render(){
       btn("Revise",()=>note.value.trim().length<4?say("Say what should change."):run(note.value.trim()),{disabled:!!busy||!sample}),
       btn("Copy",()=>navigator.clipboard.writeText(plain(m)).then(()=>say("Copied."),()=>say("Copying is blocked here. Select the text instead."))),
       btn("Delete",e=>{if(e.target.textContent!=="Tap again to delete")return e.target.textContent="Tap again to delete";st.list=st.list.filter(x=>x.id!==m.id);st.id=null;save();render()},{disabled:!!busy}));
-    if(downloads)bar.append(btn("Download",()=>file("meridian-answer.txt",plain(m))));
+    if(downloads)bar.append(btn("Download",()=>file("meridian-ad-answer.txt",plain(m))));
     p.append(note,bar);
   }
   const h=$("history");h.replaceChildren();
@@ -143,7 +147,7 @@ function list(){
 }
 const file=(filename,data)=>downloads.save({filename,data}).then(()=>say("Saved."),()=>say("The file was not saved."));
 $("search").oninput=list;
-$("backup").onclick=()=>file("meridian-backup.json",JSON.stringify(st.list));
+$("backup").onclick=()=>file("meridian-ad-backup.json",JSON.stringify(st.list));
 $("restore").onchange=async e=>{
   try{
     const d=JSON.parse(await e.target.files[0].text());
@@ -157,6 +161,7 @@ $("example").onclick=()=>{st.id=null;st.brief=$("brief").value="We are a 12-pers
 $("brief").value=st.brief;
 $("brief").oninput=e=>{st.brief=e.target.value;save()};
 render();
+restoreCloud();
 sample=true;
 downloads={save:async({filename,data})=>{const a=el("a",null,{href:URL.createObjectURL(new Blob([data])),download:filename});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}};
 render();
