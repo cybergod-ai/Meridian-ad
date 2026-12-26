@@ -38,3 +38,7 @@ databases:
     plan: basic_256mb
     databaseName: meridian
     user: meridian
+databases:
+  - name: meridian-db
+    plan: basic-256mb
+    diskSizeGB: 1
