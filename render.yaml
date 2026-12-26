@@ -1,0 +1,40 @@
+services:
+  - type: web
+    name: meridian-ad
+    runtime: node
+    plan: starter
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_PRICE_ID
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: BASE_URL
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: LEGAL_READY
+        value: "false"
+      - key: DAILY_LIMIT
+        value: "40"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: meridian-db
+          property: connectionString
+    autoDeploy: true
+
+databases:
+  - name: meridian-db
+    plan: basic_256mb
+    databaseName: meridian
+    user: meridian
